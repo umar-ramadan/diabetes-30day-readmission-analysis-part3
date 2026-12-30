@@ -1,92 +1,90 @@
-# 🏥 Hospital Readmission Risk Analysis Among Patients with Diabetes (Part 3)
+# 🏥 30-Day Hospital Readmission Risk Analysis Among Patients with Diabetes (Part 3)
 
-**Predictive Modelling with Binary Logistic Regression | Python & Clinical Analytics**  
-*By Nrs Umar Ramadan — Healthcare / Clinical Data Analyst | Registered Nurse*
+## Predicting 30-Day Readmission with Binary Logistic Regression on 100,111 Inpatient Encounters from 130 US Hospitals in Python
 
-> **Disclaimer:** Builds on [Part 1](https://github.com/umar-ramadan/diabetes-30day-readmission-analysis-part1) and [Part 2](https://github.com/umar-ramadan/diabetes-30day-readmission-analysis-part2) using 100,114 de-identified inpatient encounters across 130 US hospitals (UCI Machine Learning Repository, 1999–2008). Demonstrates predictive modelling and odds-ratio evaluation; does not establish causality, constitute medical advice, or serve as a clinical decision tool.
+This project builds on [Part 1](https://github.com/umar-ramadan/diabetes-30day-readmission-analysis-part1) (univariable GEE) and [Part 2](https://github.com/umar-ramadan/diabetes-30day-readmission-analysis-part2) (multivariable GEE). Part 3 tests whether the same factors can flag higher-risk patients.
 
----
+- **Overall 30-Day Readmission Rate:** `11.34%`
+- **Factors in the Model:** `30`
+- **Test Set:** `20,011` encounters from `14,088` patients not seen in training
+- **Accuracy:** `0.665`
+- **Precision:** `0.181`
+- **Recall:** `0.551`
+- **F1 Score:** `0.273`
+- **AUC:** `0.655` (modest)
+- **Tools:** Python (`pandas`, `NumPy`, `scikit-learn`, `Matplotlib`) in Jupyter Notebook
+- **Data Source:** [UCI Machine Learning Repository — Diabetes 130-US Hospitals (1999–2008)](https://archive.ics.uci.edu/dataset/296/diabetes+130-us+hospitals+for+years+1999-2008)
 
-## 📌 Executive Summary & Business Problem
+<img width="755" height="671" alt="part3_confusion_matrix" src="https://github.com/user-attachments/assets/50b8f230-8022-484c-9429-f7818842b675" />
 
-Unplanned 30-day hospital readmissions strain bed capacity, increase operational costs, and erode patient satisfaction—damaging a hospital's community reputation, weakening trust, and hurting its ability to attract and retain new patients. While Parts 1 and 2 showed *which* factors and patient groups are associated with readmission (**11.34%** overall rate across **100,114 encounters**), hospitals need to know whether existing clinical and administrative records can reliably predict 30-day readmission before discharge.
+## Business Problem
+Hospitals cannot give the same level of follow-up to every patient. Knowing which factors are linked to readmission is not enough. The question is whether they can identify, before patients return, who is at higher risk.
 
-Using **Python (pandas, NumPy, scikit-learn, Matplotlib)**, I trained a **binary logistic regression model** (`class_weight="balanced"`) on the **26 reliable, significant factors** from Part 1 (117 encoded/scaled columns), split **80/20 by patient** (`GroupShuffleSplit`: **80,039** train encounters across **56,351** patients; **20,075** test encounters across **14,088** patients):
-* **Modest Predictive Power, Not a Stand-Alone Tool:** On unseen test encounters, the model achieved an **AUC of 0.657** (~0.66), **67.0% accuracy**, **54.1% recall** (1,247 of 2,305 readmissions caught), **18.3% precision** (1.6× the 11.5% test baseline, flagging 34% of encounters), and an **F1 score of 0.274**—with near-identical train vs. test performance showing no overfitting, just limited signal in the available features.
-* **Earlier Drivers Hold After Adjustment:** **Discharge destination** and **previous inpatient admissions** remained the strongest signals alongside **neoplasms** as a secondary/additional diagnosis and **insulin dose changes**, while **length of stay**, **previous outpatient visits**, and **primary injury** lost independent impact once other factors were controlled.
+## Project Objective
+To build and test a binary logistic regression model that uses information known by discharge to flag diabetic patients at higher risk of 30-day readmission, and to measure how well it works on patients it has not seen.
 
----
+### Key Findings
+1. **Readmissions found:** The model flagged `1,257` of `2,280` readmissions in the test set (**recall 55%**) and missed `1,023`.
+2. **False alarms:** About **18%** of flagged encounters were readmitted, compared with **11%** overall. `5,682` flags were false alarms.
+3. **Workload:** About **35%** of test encounters were flagged.
+4. **No serious overfitting:** AUC was `0.676` in training and `0.655` in testing.
+5. **Balancing matters:** Without class balancing, accuracy rose to `0.886` but the model found **less than 1%** of readmissions.
+6. **Agreement with Part 2:** All `13` compared categories point in the same direction.
 
-## 📊 Model Performance & Key Odds Ratios (Test Set)
+<img width="1333" height="717" alt="part3_top_risk_factors" src="https://github.com/user-attachments/assets/3f02d6d2-5e3e-4e0a-8c0f-f899e5c71868" />
 
-### Classification Performance (20,075 Unseen Test Encounters)
 
-| Metric | Test Score | Train Score | Practical Meaning |
-|---|---|---|---|
-| **AUC** | **0.657** (~0.66) | 0.673 | Ranks readmitted encounters above non-readmitted ones ~66% of the time (0.50 = chance). |
-| **Recall** | **54.1%** | 55.1% | Captures 1,247 of 2,305 actual 30-day readmissions; misses 1,058. |
-| **Precision** | **18.3%** | 18.4% | 18.3% of flagged encounters (6,807 total, or 34% of test set) readmitted vs. 11.5% baseline. |
-| **F1 Score** | **0.274** | 0.275 | Modest precision–recall balance under `balanced` class weighting and a 0.50 threshold. |
-| **Accuracy** | **67.0%** | 67.2% | Below a naive all-"No" baseline (88.5%) due to intentional recall-focused weighting. |
+*Note: these odds ratios come from the model's coefficients. There are no p-values or confidence intervals, and small groups can look extreme.*
 
-### Strongest Adjusted Odds Ratios (All Other Factors Held Constant)
+## Project Files
+1. **Full Project Report (PDF):** 15-page report with tables and charts — [View File](Diabetes_Readmission_Analysis_Report_Part3.pdf)
+2. **Jupyter Notebook (`.ipynb`):** Model training and evaluation — [View File](Diabetes_Readmission_Analysis_Code_Part3.ipynb)
+3. **Cleaned Data (`.csv`):** Prepared in Part 1 — [View File](https://github.com/umar-ramadan/diabetes-30day-readmission-analysis-part1/blob/main/cleaned_diabetic_data.csv)
 
-| Factor / Category | Comparison / Scale | Odds Ratio | Direction |
-|---|---|---|---|
-| **Discharge: Psychiatric hospital** | vs. Home | **4.85** | Much higher odds |
-| **Discharge: Rehabilitation facility** | vs. Home | **4.03** | Much higher odds |
-| **Discharge: Other inpatient institution** | vs. Home | **2.81** | Much higher odds |
-| **Discharge: Short-term hospital** | vs. Home | **1.86** | Higher odds |
-| **Discharge: Skilled nursing facility** | vs. Home | **1.58** | Higher odds |
-| **Secondary diagnosis: Neoplasms** | vs. Circulatory | **1.45** | Higher odds |
-| **Previous inpatient admissions** | Per +1 SD | **1.44** | Higher odds |
-| **Additional diagnosis: Neoplasms** | vs. Circulatory | **1.34** | Higher odds |
-| **Insulin dose decreased** | vs. Not prescribed | **1.21** | Slightly higher odds |
-| **Number of diagnoses** | Per +1 SD | **1.12** | Slightly higher odds |
-| **Previous emergency visits** | Per +1 SD | **1.08** | Small effect |
-| **Discharge: Hospice at home** | vs. Home | **0.40** | Lower odds |
-| **Age 0–10 years** | vs. 70–80 years | **0.37** | Lower odds |
+<details>
+<summary>Methodology</summary>
 
-*Note:* `scikit-learn` logistic regression outputs odds ratios without $p$-values or confidence intervals, and small subgroups (e.g., psychiatric hospital $n = 139$, Workers' compensation $n = 135$) warrant caution.
+- **Variables:** The same 30 categorical factors and reference categories as Parts 1 and 2.
+- **Split:** 80% of patients for training and 20% for testing with `GroupShuffleSplit`, so no patient is in both.
+- **Model:** scikit-learn `LogisticRegression` with `class_weight="balanced"`. The risk score ranks patients and is not the real chance of readmission.
+- **Evaluation:** Accuracy, precision, recall, F1 score, AUC and a confusion matrix.
 
----
+</details>
 
-## 💡 Recommendations (For Quality Improvement & Further Study)
+<details>
+<summary>Recommendations</summary>
 
-* **Do Not Rely on the Model Alone for Individual Care:** With an AUC of ~0.66, 18.3% precision, and 34% of encounters flagged, use the model cautiously rather than as a standalone clinical decision tool.
-* **Prioritise High-Risk Discharges and Repeat Admissions:** Focus post-discharge planning on patients discharged to **psychiatric hospitals (OR 4.85)**, **rehabilitation facilities (OR 4.03)**, and **other inpatient institutions (OR 2.81)**, and on patients with **prior inpatient admissions (OR 1.44 per SD)**.
-* **Monitor Insulin Adjustments and Neoplasm Comorbidities:** Maintain follow-up attention for patients with **insulin dose changes** (decreased OR **1.21**, increased OR **1.13**) or **neoplasms** as a secondary (**OR 1.45**) or additional (**OR 1.34**) diagnosis.
-* **Deprioritise Factors That Drop Out After Adjustment:** Do not select patients using **length of stay (OR 1.00)**, **previous outpatient visits (OR 1.00)**, **primary injury (OR 0.87 vs. circulatory)**, **race (OR 0.98–1.02)**, or **admission type (elective OR 0.91)** when other factors are accounted for.
-* **Calibrate Thresholds & Enrich Clinical Data:** Any future operational tool should tune decision thresholds to realistic follow-up capacity and incorporate richer clinical predictors beyond this historical dataset.
+1. Use a flag only to decide whom to review first, together with clinical judgement. Never withhold follow-up because a patient is not flagged.
+2. Keep the Part 2 priorities: previous inpatient admissions, discharge destination, previous emergency visits and number of diagnoses.
+3. Check staff capacity, since about 35% of encounters are flagged.
+4. Do not use the model for real care until it has been reviewed and tested on recent local data.
 
----
+For details, see the [PDF report](Diabetes_Readmission_Analysis_Report_Part3.pdf), page 12.
 
-## 🛠️ Methodology & Reproducibility
+</details>
 
-* **Data & Feature Prep:** Used `cleaned_diabetic_data.csv` (**100,114 rows × 48 columns**, **70,439 patients**, **11.34%** 30-day readmission rate) from Part 1; grouped categories with $< 100$ encounters into `"Other (small groups)"`, one-hot encoded the 18 categorical factors (most common category as reference), and standardised the 8 numerical factors on the training set only (**117** total columns).
-* **Patient-Grouped Split & Model:** Used `GroupShuffleSplit` (`random_state=42`) to hold out **20%** of patients in the test set, and fit `LogisticRegression(class_weight="balanced", max_iter=1000, random_state=42)`.
+<details>
+<summary>Limitations</summary>
 
----
+- **I am not a data scientist:** I used one simple model with default settings and did not tune it.
+- **Modest performance:** Many readmissions are missed and there are many false alarms.
+- **One split:** Results come from one train and test split.
+- **No outside test:** The test patients come from the same dataset.
+- **Fairness not checked:** Performance was not compared across patient groups.
+- **Old, US data:** 1999–2008 data may not reflect current care or other countries, including Nigeria.
 
-## 📂 Repository Deliverables
+</details>
 
-* 📄 **[Full Technical Report (11-Page PDF)](Diabetes_Readmission_Part3_Report.pdf)** — Complete evaluation metrics, confusion matrix, odds-ratio charts, and comparison with Parts 1 and 2.
-* 📓 **[Jupyter Analysis Notebook](Diabetes_Readmission_Part3.ipynb)** — Reproducible Python workflow for data prep, patient-level splitting, logistic regression, and evaluation.
-* 🔗 **Prior Project Parts:** [Part 1 (Hypothesis & Effect-Size Analysis)](https://github.com/umar-ramadan/diabetes-30day-readmission-analysis-part1) | [Part 2 (Pairwise & Holm Correction)](https://github.com/umar-ramadan/diabetes-30day-readmission-analysis-part2).
+<details>
+<summary>Next Steps</summary>
 
----
+- **Expert review:** Work with a data scientist to tune the model and compare other models.
+- **Better testing:** Use cross-validation by patient and test on recent data from another hospital.
+- **Power BI dashboard:** Present the findings on one screen for managers.
 
-## 🚀 Limitations & Next Steps
+</details>
 
-* **Key Limitations:** Observational US data (1999–2008); no $p$-values or confidence intervals from scikit-learn; single 80/20 split; balanced weights with a 0.50 cutoff inflate false positives; feature selection drew on Part 1 findings; overlapping medication variables (`insulin`, `change`, `diabetesMed`).
-* **Next Steps:**
-  1. Explore **cross-validation**, alternative probability **cut-offs**, and **non-linear/tree-based models** to test whether predictive performance can improve.
-  2. Build an interactive **Power BI dashboard** to communicate findings across Parts 1–3.
-
----
-
-## ⚡ Quick Start
-
-```bash
-git clone [https://github.com/umar-ramadan/diabetes-30day-readmission-analysis-part3.git](https://github.com/umar-ramadan/diabetes-30day-readmission-analysis-part3.git)
-cd diabetes-30day
+## Contact
+**Nrs Umar Ramadan** — Healthcare Data Analyst | Registered Nurse
+- **Email:** [umarramadan206@gmail.com](mailto:umarramadan206@gmail.com)
+- **LinkedIn:** [Umar Ramadan](https://www.linkedin.com/in/umar-ramadan-b11a1a445)
